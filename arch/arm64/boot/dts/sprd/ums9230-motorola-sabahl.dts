@@ -5,7 +5,7 @@
  * UNTESTED: this device tree has never been booted on the hardware. Every
  * value was derived from the stock downstream device tree (Android build
  * TLAS33.105-285-7) and cross-checked against the mainline ums9230.dtsi.
- * It enables the parts that could be derived with confidence (serial, UFS,
+ * It enables the parts that could be derived with confidence (serial, eMMC,
  * USB, GPU, keys, charger, SD card, Wi-Fi/BT power). Display panel, touch,
  * audio and cameras are documented below but left for a porter with the
  * device; see the README.
@@ -28,7 +28,8 @@
 	aliases {
 		serial0 = &uart0;
 		serial1 = &uart1;
-		mmc0 = &sdio0;
+		mmc0 = &sdio3;
+		mmc1 = &sdio0;
 		i2c0 = &i2c0;
 		i2c1 = &i2c1;
 		i2c2 = &i2c2;
@@ -207,8 +208,14 @@
 	status = "okay";
 };
 
-&ufs {
-	vcc-supply = <&vddemmccore>;
+&sdio3 {
+	/* Internal eMMC (the phone reports mmcblk0 with boot0/boot1). */
+	vmmc-supply = <&vddemmccore>;
+	bus-width = <8>;
+	no-sdio;
+	no-sd;
+	non-removable;
+	cap-mmc-hw-reset;
 	status = "okay";
 };
 

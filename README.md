@@ -33,7 +33,7 @@ derived from the stock firmware, to save the next person the desk work.
 Derived with confidence from the stock tree and verified to resolve:
 
 - Debug UART console (`ttyS1`, 115200)
-- **UFS** internal storage (the rootfs device)
+- **eMMC** internal storage (the rootfs device)
 - **USB** (OTG/peripheral) — USB networking for bring-up
 - **Mali GPU**
 - Power / Volume-up / Volume-down keys
