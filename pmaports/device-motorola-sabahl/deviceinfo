@@ -1,0 +1,25 @@
+# Reference: <https://postmarketos.org/deviceinfo>
+# Please use double quotes only. You can source this file in shell scripts.
+
+deviceinfo_format_version="0"
+deviceinfo_name="Motorola Moto E13"
+deviceinfo_manufacturer="Motorola"
+deviceinfo_codename="motorola-sabahl"
+deviceinfo_year="2023"
+deviceinfo_dtb="sprd/ums9230-motorola-sabahl"
+deviceinfo_arch="aarch64"
+
+# Device related
+deviceinfo_chassis="handset"
+deviceinfo_keyboard="false"
+deviceinfo_external_storage="true"
+deviceinfo_gpu_accelerated="true"
+deviceinfo_screen_width="720"
+deviceinfo_screen_height="1600"
+deviceinfo_getty="ttyS1;115200"
+
+# Bootloader related
+# UNTESTED. Unisoc ums9230 mainline boots by chainloading U-Boot
+# (https://codeberg.org/ums9230-mainline/u-boot); the exact install flow
+# still has to be worked out on the device. See the project README.
+deviceinfo_flash_method="none"

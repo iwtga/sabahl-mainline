@@ -1,0 +1,2 @@
+# Add initramfs modules once they are known to be needed for first boot.
+# For a serial/USB bring-up none are required (built-in).

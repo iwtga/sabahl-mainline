@@ -1,0 +1,256 @@
+// SPDX-License-Identifier: (GPL-2.0 OR MIT)
+/*
+ * Motorola Moto E13 (sabahl / XT2345-3), Unisoc T606 (UMS9230).
+ *
+ * UNTESTED: this device tree has never been booted on the hardware. Every
+ * value was derived from the stock downstream device tree (Android build
+ * TLAS33.105-285-7) and cross-checked against the mainline ums9230.dtsi.
+ * It enables the parts that could be derived with confidence (serial, UFS,
+ * USB, GPU, keys, charger, SD card, Wi-Fi/BT power). Display panel, touch,
+ * audio and cameras are documented below but left for a porter with the
+ * device; see the README.
+ *
+ * Copyright (C) 2026 iwtga
+ */
+
+/dts-v1/;
+
+#include <dt-bindings/input/input.h>
+#include <dt-bindings/gpio/gpio.h>
+#include "ums9230.dtsi"
+#include "sc2730.dtsi"
+
+/ {
+	model = "Motorola Moto E13";
+
+	compatible = "motorola,sabahl", "sprd,ums9230";
+
+	aliases {
+		serial0 = &uart0;
+		serial1 = &uart1;
+		mmc0 = &sdio0;
+		i2c0 = &i2c0;
+		i2c1 = &i2c1;
+		i2c2 = &i2c2;
+		i2c3 = &i2c3;
+		i2c4 = &i2c4;
+		i2c5 = &i2c5;
+		i2c6 = &i2c6;
+		i2c7 = &aon_i2c0;
+	};
+
+	chosen {
+		/* Stock bootargs use serial1 for the console. */
+		stdout-path = "serial1:115200n8";
+
+		/*
+		 * The panel has no mainline driver yet (see &dsi). If the
+		 * chainloaded bootloader has set up the framebuffer, a porter
+		 * can enable this to get an early display.
+		 */
+		framebuffer {
+			compatible = "simple-framebuffer";
+			memory-region = <&framebuffer_region>;
+			width = <720>;
+			height = <1600>;
+			stride = <(720 * 4)>;
+			format = "a8r8g8b8";
+			status = "disabled";
+		};
+	};
+
+	reserved-memory {
+		framebuffer_region: framebuffer-region@9e000000 {
+			compatible = "framebuffer";
+			reg = <0 0x9e000000 0 (720 * 1600 * 4)>;
+			iommu-addresses = <&dpu 0x9e000000 (720 * 1600 * 4)>;
+			no-map;
+		};
+
+		ramoops@fff80000 {
+			compatible = "ramoops";
+			reg = <0x0 0xfff80000 0x0 0x40000>;
+			console-size = <0x8000>;
+			record-size = <0x8000>;
+			pmsg-size = <0x8000>;
+		};
+
+		linux,cma {
+			compatible = "shared-dma-pool";
+			size = <0x0 0x8000000>;
+			reusable;
+			linux,cma-default;
+		};
+	};
+
+	/*
+	 * PWM backlight. The stock firmware drives brightness over the DSI
+	 * panel (CABC), so this node is only useful once a panel driver
+	 * exists. Channel and period are from the stock sprd_backlight node;
+	 * the brightness ramp is a generic curve, not the stock table.
+	 */
+	backlight: backlight {
+		compatible = "pwm-backlight";
+		pwms = <&pwm 0 40000>;
+		brightness-levels = <0 4 8 16 32 48 64 80 96 112 128
+				     144 160 176 192 208 224 240 255>;
+		default-brightness-level = <10>;
+		status = "disabled";
+	};
+
+	/*
+	 * Two battery variants are fitted depending on the unit; the values
+	 * below are the larger one from the stock tree (~4915 mAh design).
+	 */
+	bat: battery {
+		compatible = "simple-battery";
+		charge-full-design-microamp-hours = <4915000>;
+		charge-term-current-microamp = <180000>;
+		constant-charge-voltage-max-microvolt = <4464000>;
+		constant-charge-current-max-microamp = <2000000>;
+		voltage-min-design-microvolt = <3450000>;
+		voltage-max-design-microvolt = <4400000>;
+		factory-internal-resistance-micro-ohms = <126000>;
+	};
+
+	gpio-keys {
+		compatible = "gpio-keys";
+
+		key-power {
+			wakeup-source;
+			debounce-interval = <2>;
+			gpios = <&pmic_eic 1 GPIO_ACTIVE_LOW>;
+			linux,code = <KEY_POWER>;
+		};
+
+		key-volumeup {
+			wakeup-source;
+			debounce-interval = <2>;
+			gpios = <&pmic_eic 4 GPIO_ACTIVE_HIGH>;
+			linux,code = <KEY_VOLUMEUP>;
+		};
+
+		key-volumedown {
+			wakeup-source;
+			debounce-interval = <2>;
+			gpios = <&ap_gpio 125 GPIO_ACTIVE_LOW>;
+			linux,code = <KEY_VOLUMEDOWN>;
+		};
+	};
+};
+
+&i2c5 {
+	status = "okay";
+
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	/*
+	 * Stock uses "ti,bq2560x_chg"; mainline binding is "ti,bq25601".
+	 * A second charger (sc89601 at 0x1a) is fitted on some units.
+	 */
+	bq25601_charger: charger@6b {
+		compatible = "ti,bq25601";
+		reg = <0x6b>;
+		monitored-battery = <&bat>;
+
+		bq25601_otg_vbus: usb-otg-vbus {
+			regulator-name = "usb-otg-vbus";
+		};
+	};
+};
+
+&cpufreq {
+	sprd,soc-version = /bits/ 64 <0x36303654>; /* T606 */
+	status = "okay";
+};
+
+&gpu {
+	mali-supply = <&vddgpu>;
+	status = "okay";
+};
+
+&hsphy {
+	phy-supply = <&vddusb33>;
+	status = "okay";
+};
+
+&sc2730_fgu {
+	monitored-battery = <&bat>;
+	power-supplies = <&bq25601_charger>;
+	status = "okay";
+};
+
+&sc2730_codec {
+	status = "okay";
+};
+
+&sdio0 {
+	/* microSD slot */
+	vmmc-supply = <&vddsdcore>;
+	vqmmc-supply = <&vddsdio>;
+	/* Stock maps card-detect to eic_sync; the sibling T606 uses eic_async. */
+	cd-gpios = <&eic_async 35 GPIO_ACTIVE_HIGH>;
+	bus-width = <4>;
+	no-sdio;
+	no-mmc;
+	sd-uhs-sdr104;
+	sd-uhs-sdr50;
+	status = "okay";
+};
+
+&uart0 {
+	status = "okay";
+};
+
+&uart1 {
+	status = "okay";
+};
+
+&ufs {
+	vcc-supply = <&vddemmccore>;
+	status = "okay";
+};
+
+&usb {
+	dr_mode = "otg";
+	status = "okay";
+};
+
+&wcn {
+	/* Unisoc Marlin3 combo (sc2355): Wi-Fi + Bluetooth. GPIOs from stock. */
+	enable-gpios = <&ap_gpio 118 GPIO_ACTIVE_HIGH>;
+	reset-gpios = <&ap_gpio 117 GPIO_ACTIVE_LOW>;
+	vdd-supply = <&vddwcn>;
+	vddwifipa-supply = <&vddwifipa>;
+	dcxo1v8-supply = <&vddsim2>;
+	status = "okay";
+};
+
+/*
+ * ---------------------------------------------------------------------------
+ * TODO for a porter with the hardware (left disabled on purpose):
+ *
+ * Display (&dpu, &dsi, &disp, &gpu display path):
+ *   The phone is dual-sourced. Each unit has ONE of:
+ *     - ILITEK ILI9882Q on a BOE panel   (stock node lcd_ili9882q_boe_mipi_hd)
+ *     - Novatek NT36528 on a Tianma panel (stock node lcd_nt36528_tm_mipi_hd)
+ *   Both are 720x1600 DSI video-mode panels with no mainline DRM driver.
+ *   Panel GPIOs (stock): reset  = &ap_gpio 50,
+ *                        avdd   = &ap_gpio 113 (i2c_lcd_bias at 0x3e on i2c?),
+ *                        avee   = &ap_gpio 133.
+ *   A panel driver has to be written (compare chipone,icnl9916 done for the
+ *   Reeder S19 Max Pro S). Then enable &dpu/&dsi and add the panel@0 child.
+ *
+ * Touch (SPI, dual-source, no mainline driver):
+ *   Stock compatible "tchip,ilitek" / "novatek,NVT-ts-spi".
+ *     irq   = &ap_gpio 144,  reset = &ap_gpio 145,  eic-irq = &eic_async 16.
+ *   Sits on one of the SPI controllers (spi0..spi3 - confirm on device).
+ *
+ * Audio machine (&sound): stock uses a UCP1301 smart PA at 0x58 plus the
+ *   sc2730 codec and the modem DAI. &sc2730_codec is enabled above; the
+ *   full sound card still needs wiring (see the Reeder dts for the shape).
+ *
+ * Cameras (&camsys, &i2c0/&i2c1): main + front sensors not yet identified.
+ * ---------------------------------------------------------------------------
+ */

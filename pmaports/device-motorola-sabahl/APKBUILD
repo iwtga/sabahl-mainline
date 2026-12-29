@@ -1,0 +1,31 @@
+# Reference: <https://postmarketos.org/devicepkg>
+# Maintainer: iwtga <59861270+iwtga@users.noreply.github.com>
+pkgname=device-motorola-sabahl
+pkgdesc="Motorola Moto E13"
+pkgver=0.1
+pkgrel=0
+url="https://postmarketos.org"
+license="MIT"
+arch="aarch64"
+options="!check !archcheck"
+depends="
+	linux-postmarketos-unisoc-ums9230
+	postmarketos-base
+	mkbootimg
+"
+makedepends="devicepkg-dev"
+source="
+	deviceinfo
+	modules-initfs
+"
+
+build() {
+	devicepkg_build $startdir $pkgname
+}
+
+package() {
+	devicepkg_package $startdir $pkgname
+}
+
+sha512sums="GENERATED_ON_SUBMIT  deviceinfo
+GENERATED_ON_SUBMIT  modules-initfs"
