@@ -100,6 +100,7 @@ sending it to the `ums9230-mainline` project or a mailing list.
   [`ums9230-mainline`](https://codeberg.org/ums9230-mainline) project and
   Otto Pflüger's Reeder S19 Max Pro S device tree.
 - Bootloader unlock research: the [MotorolaE13](https://github.com/MotorolaE13) group.
+- Offered upstream: [ums9230-mainline/linux#23](https://codeberg.org/ums9230-mainline/linux/issues/23).
 - Written with AI assistance (Claude).
 
 ## Licence
