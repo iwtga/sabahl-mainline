@@ -49,8 +49,16 @@ modules, and the matching driver has to exist first:
 - **Display panel:** ILITEK **ILI9882Q** (BOE) *or* Novatek **NT36528**
   (Tianma), both 720×1600 DSI video-mode. Neither has a mainline DRM panel
   driver. Panel GPIOs (from stock): reset `&ap_gpio 50`, avdd `&ap_gpio 113`,
-  avee `&ap_gpio 133`. Compare `chipone,icnl9916`, written for the sibling
-  Reeder S19 Max Pro S.
+  avee `&ap_gpio 133`.
+  - The sprd DPU/DSI support for UMS9230 is in the `ums9230-mainline/linux`
+    fork (Otto Pflüger's "drm: sprd: usable on UMS9230" series, still in
+    review for mainline as of early 2026), so the controller side is done;
+    only a panel driver is missing.
+  - Starting points for one: `chipone,icnl9916` (written for the sibling
+    Reeder S19 Max Pro S) and the mainline `panel-ilitek-ili9882t.c` (a
+    different but related Ilitek controller). The stock panel init
+    sequences are in the downstream `lcd_ili9882q_boe_mipi_hd` /
+    `lcd_nt36528_tm_mipi_hd` nodes.
 - **Touch:** SPI, `tchip,ilitek` / `novatek,NVT-ts-spi`, no mainline driver.
   irq `&ap_gpio 144`, reset `&ap_gpio 145`.
 - **Audio** machine (UCP1301 smart PA + sc2730 codec + modem DAI) and
